@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سحابتي الخاصة | Pro Cloud</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --border: #334155;
+            --danger: #ef4444;
+        }
+        [data-theme="light"] {
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-hover: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --border: #e2e8f0;
+            --danger: #dc2626;
+        }
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; transition: background 0.2s, color 0.2s; }
+        body { background: var(--bg-main); color: var(--text-main); margin: 0; padding: 0; }
+        
+        .navbar {
+            background: var(--bg-card);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+        .brand { font-size: 1.4rem; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+        .theme-btn {
+            background: var(--bg-main);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: var(--bg-card); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border); }
+        .stat-card h3 { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
+        .stat-card p { margin: 0.5rem 0 0; font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+
+        .upload-box {
+            background: var(--bg-card);
+            border: 2px dashed var(--accent);
+            border-radius: 14px;
+            padding: 2.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            cursor: pointer;
+        }
+        .upload-box:hover { background: var(--bg-hover); }
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-primary:hover { background: var(--accent-hover); }
+
+        .toolbar { display: flex; justify-content: space-between; margin-bottom: 1rem; gap: 1rem; }
+        .search-input {
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 1rem;
+        }
+
+        .file-table { width: 100%; border-collapse: collapse; background: var(--bg-card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+        .file-table th, .file-table td { padding: 1rem; text-align: right; border-bottom: 1px solid var(--border); }
+        .file-table th { background: rgba(59, 130, 246, 0.1); color: var(--text-muted); font-weight: 600; }
+        .file-table tr:hover { background: var(--bg-hover); }
+        .badge { background: var(--accent); color: white; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
+        
+        .actions a { text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; margin-left: 5px; }
+        .btn-dl { background: rgba(59, 130, 246, 0.15); color: var(--accent); }
+        .btn-del { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+        /* شريط التقدم ونافذة المعاينة */
+.upload-box.dragover { background: rgba(59, 130, 246, 0.2); border-color: #60a5fa; transform: scale(1.01); }
+.progress-wrap { display: none; width: 100%; background: var(--bg-main); border-radius: 8px; height: 10px; margin-top: 15px; overflow: hidden; }
+.progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #3b82f6, #8b5cf6); transition: width 0.2s; }
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
+.modal-content { background: var(--bg-card); border-radius: 14px; max-width: 850px; width: 100%; padding: 15px; position: relative; text-align: center; }
+.modal-close { position: absolute; top: -15px; left: -15px; background: var(--danger); color: white; border: none; width: 34px; height: 34px; border-radius: 50%; font-weight: bold; cursor: pointer; }
+.btn-prev { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+/* شبكة الكروت الفخمة */
+.pro-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.2rem; }
+.pro-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s; }
+.pro-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 12px 28px rgba(59, 130, 246, 0.2); }
+.card-thumb { height: 145px; background: rgba(15, 23, 42, 0.5); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; border-bottom: 1px solid var(--border); }
+.card-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+.pro-card:hover .card-thumb img { transform: scale(1.06); }
+.thumb-icon { font-size: 3.2rem; }
+.card-body { padding: 1rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.card-title { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+.card-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px; }
+.card-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.card-btns a, .card-btns button { flex: 1; text-align: center; padding: 6px 8px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; text-decoration: none; border: none; cursor: pointer; }
+
+
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+   <div class="navbar">
+    <div class="brand">☁️ VaultCloud <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: normal;">| أهلاً بك، <strong>{{ username }}</strong></span></div>
+    <div style="display: flex; gap: 10px; align-items: center;">
+        <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">☀️ الوضع النهاري</button>
+        <a href="/logout" class="btn-del" style="text-decoration: none; padding: 8px 16px; border-radius: 8px; font-weight: 600;">خروج</a>
+    </div>
+</div>
+
+
+<div class="container">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>إجمالي الملفات المحفوظة</h3>
+            <p>{{ count }} ملف</p>
+        </div>
+        <div class="stat-card">
+            <h3>المساحة المستخدمة</h3>
+            <p>{{ total_size }}</p>
+        </div>
+    </div>
+
+    <form action="/upload" method="POST" enctype="multipart/form-data" id="uploadForm">
+        <div class="upload-box" id="dropZone" onclick="document.getElementById('fileInput').click()">
+<div class="progress-wrap" id="progressWrap"><div class="progress-bar" id="progressBar"></div></div>
+
+            <h3>اضغط هنا لاختيار ملفاتك المهمة أو اسحبها هنا</h3>
+            <p style="color: var(--text-muted);">يدعم رفع أكثر من ملف في نفس الوقت</p>
+            <input type="file" name="files" id="fileInput" multiple style="display: none;" onchange="document.getElementById('uploadForm').submit()">
+            <button type="button" class="btn-primary">رفع ملفات جديدة</button>
+        </div>
+    </form>
+
+    <div class="toolbar">
+        <input type="text" id="searchInput" class="search-input" onkeyup="filterFiles()" placeholder="🔍 ابحث عن اسم الملف...">
+    </div>
+<div class="pro-grid" id="filesGrid">
+    {% for file in files %}
+    <div class="pro-card">
+        <div class="card-thumb">
+            {% if file.ext in ['jpg', 'jpeg', 'png', 'gif', 'webp'] %}
+                <img src="/preview/{{ file.name }}" alt="{{ file.name }}">
+            {% elif file.ext == 'pdf' %}
+                <span class="thumb-icon">📕</span>
+            {% elif file.ext in ['zip', 'rar'] %}
+                <span class="thumb-icon">📦</span>
+            {% else %}
+                <span class="thumb-icon">📄</span>
+            {% endif %}
+            <span class="badge" style="position: absolute; top: 10px; right: 10px;">{{ file.ext|upper }}</span>
+        </div>
+        <div class="card-body">
+            <div>
+                <div class="card-title" title="{{ file.name }}">{{ file.name }}</div>
+                <div class="card-meta">{{ file.size }} • {{ file.date }}</div>
+            </div>
+            <div class="card-btns">
+                {% if file.ext in ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf'] %}
+                <a href="javascript:void(0)" onclick="openPreview('{{ file.name }}', '{{ file.ext }}')" class="btn-prev">👁️ معاينة</a>
+                {% endif %}
+                <a href="/download/{{ file.name }}" class="btn-dl">⬇️ تحميل</a>
+                <form action="/delete/{{ file.name }}" method="POST" style="flex:1; display:flex;" onsubmit="return confirm('متأكد إنك عاوز تمسح الملف ده؟')">
+                    <button type="submit" class="btn-del" style="width:100%;">🗑️ حذف</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div style="grid-column: 1/-1; text-align: center; padding: 3rem; background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border); color: var(--text-muted);">
+        لا توجد ملفات مرفوعة حتى الآن.. ارفع صورة أو ملف PDF وشوف الشكل الجديد!
+    </div>
+    {% endfor %}
+</div>
+
+    
+</div>
+
+<script>
+    function toggleTheme() {
+        const html = document.documentElement;
+        const btn = document.getElementById('themeBtn');
+        if (html.getAttribute('data-theme') === 'dark') {
+            html.setAttribute('data-theme', 'light');
+            btn.innerText = '🌙 الوضع الليلي';
+            localStorage.setItem('theme', 'light');
+        } else {
+            html.setAttribute('data-theme', 'dark');
+            btn.innerText = '☀️ الوضع النهاري';
+            localStorage.setItem('theme', 'dark');
+        }
+    }
+
+    // حفظ اختيار الوضع الليلي/النهاري
+    if (localStorage.getItem('theme') === 'light') {
+        toggleTheme();
+    }
+
+    // البحث الفوري في الملفات
+    function filterFiles() {
+    const filter = document.getElementById('searchInput').value.toLowerCase();
+    document.querySelectorAll('.pro-card').forEach(card => {
+        const title = card.querySelector('.card-title').innerText.toLowerCase();
+        card.style.display = title.includes(filter) ? 'flex' : 'none';
+    });
+}
+
+</script>
+<!-- نافذة المعاينة المنبثقة -->
+<div class="modal" id="previewModal" onclick="if(event.target===this) closePreview()">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closePreview()">✕</button>
+        <div id="previewBody"></div>
+    </div>
+</div>
+
+<script>
+    // 1. معاينة الصور والـ PDF
+    function openPreview(name, ext) {
+        const body = document.getElementById('previewBody');
+        const url = '/preview/' + encodeURIComponent(name);
+        body.innerHTML = (ext === 'pdf') 
+            ? `<iframe src="${url}" style="width:100%; height:75vh; border:none; border-radius:8px;"></iframe>`
+            : `<img src="${url}" style="max-width:100%; max-height:75vh; border-radius:8px;">`;
+        document.getElementById('previewModal').style.display = 'flex';
+    }
+    function closePreview() {
+        document.getElementById('previewModal').style.display = 'none';
+        document.getElementById('previewBody').innerHTML = '';
+    }
+
+    // 2. السحب والإفلات + شريط التقدم
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+
+    ['dragenter', 'dragover'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('dragover'); }));
+    ['dragleave', 'drop'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('dragover'); }));
+    
+    dropZone.addEventListener('drop', e => uploadWithProgress(e.dataTransfer.files));
+    fileInput.onchange = () => uploadWithProgress(fileInput.files);
+
+    function uploadWithProgress(files) {
+        if (!files.length) return;
+        const formData = new FormData();
+        for (let f of files) formData.append('files', f);
+
+        const xhr = new XMLHttpRequest();
+        document.getElementById('progressWrap').style.display = 'block';
+        xhr.upload.onprogress = e => {
+            if (e.lengthComputable) document.getElementById('progressBar').style.width = Math.round((e.loaded / e.total) * 100) + '%';
+        };
+        xhr.onload = () => location.reload();
+        xhr.open('POST', '/upload');
+        xhr.send(formData);
+    }
+</script>
+
+
+</body>
+</html>
